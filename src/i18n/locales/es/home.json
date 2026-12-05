@@ -44,5 +44,17 @@
   "delete": "Eliminar",
   "addNewPlan": "Añadir plan",
   "workoutsThisWeek_one": "{{count}} entrenamiento esta semana",
-  "workoutsThisWeek_other": "{{count}} entrenamientos esta semana"
+  "workoutsThisWeek_other": "{{count}} entrenamientos esta semana",
+  "style": {
+    "straight": "Series normales",
+    "alternate": "Alternar",
+    "straightHint": "Termina todas las series de un ejercicio antes de pasar al siguiente. Ideal para cargas pesadas.",
+    "alternateHint": "Alterna ejercicios de músculos distintos para ahorrar tiempo. El ejercicio principal va solo.",
+    "pair": "Superserie {{n}}"
+  },
+  "rebuild": {
+    "title": "Rehacer el plan inteligente",
+    "message": "Tu plan inteligente se sustituirá usando las respuestas de tu perfil. Tus otros planes y tu historial se conservan.",
+    "confirm": "Rehacer"
+  }
 }

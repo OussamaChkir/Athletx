@@ -61,5 +61,17 @@
     "nextExercise_one": "Next · {{count}} set × {{reps}} reps",
     "nextExercise_other": "Next · {{count}} sets × {{reps}} reps",
     "nextSet": "Next · Set {{set}} of {{total}}"
+  },
+  "coach": {
+    "title": "COACH",
+    "superset": "Superset: rest briefly, then switch to the paired exercise.",
+    "increase": "Add weight: try {{weight}} for {{reps}} reps.",
+    "repeat": "Stay at {{weight}} for {{reps}} reps.",
+    "estimate": "Suggested from your 1RM: {{weight}} for {{reps}} reps.",
+    "firstTime": "First time: pick a weight you could lift about {{reps}} times with good form.",
+    "oneRepMax": "Estimated 1RM: {{weight}}",
+    "effort": "Finish each set with about {{n}} good reps left.",
+    "warmup": "Warm up first: {{sets}}",
+    "warmupGeneric": "Warm up first with 2–3 lighter sets."
   }
 }

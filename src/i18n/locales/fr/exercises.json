@@ -29,5 +29,11 @@
     "howTo": "Comment faire",
     "stepsCount_one": "{{count}} étape",
     "stepsCount_other": "{{count}} étapes"
+  },
+  "oneRepMax": {
+    "title": "Ton 1RM",
+    "empty": "Enregistre une série de 12 reps ou moins avec une charge pour voir ton 1RM estimé.",
+    "reps": "{{n}} reps",
+    "note": "Estimé d'après tes 3 dernières séances. Les charges affichées sont des maximums : entraîne-toi un peu en dessous."
   }
 }

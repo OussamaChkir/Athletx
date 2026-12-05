@@ -44,6 +44,7 @@ import {
   Info,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Settings,
   Trash2,
@@ -66,7 +67,10 @@ import {
   type ProgramLevel,
 } from "@/lib/programs";
 import { AppText, Button, Chip, StatCard } from "@/components/kit";
-import { useWorkoutStore, type DayPlan } from "@/store/workout-store";
+import { SMART_PLAN_ID, useWorkoutStore, type DayPlan } from "@/store/workout-store";
+import { useOnboardingStore } from "@/store/onboarding-store";
+import { applyTrainingStyle, estimateMinutes, pairedRest } from "@/lib/training-style";
+import { OneRepMaxCard } from "@/components/one-rep-max-card";
 import { PremiumPopup } from "@/components/premium-popup";
 import type { PaywallReason } from "@/lib/entitlements";
 import { usePremiumAccess } from "@/lib/use-premium-access";
@@ -131,6 +135,7 @@ export function TrainScreen() {
   const [paywallReason, setPaywallReason] = useState<PaywallReason | null>(null);
   const [premiumVisible, setPremiumVisible] = useState(false);
   const access = usePremiumAccess();
+  const onboarded = useOnboardingStore((o) => o.isCompleted && o.goal !== null);
 
   // Weekly Streak Calculation
   const history = s.history;
@@ -161,15 +166,14 @@ export function TrainScreen() {
 
   const weekPlan = s.plans.find((p) => p.id === s.activePlanId) ?? null;
   const todayPlan: DayPlan | null = weekPlan?.days[selectedDay] ?? null;
-  const exercises = todayPlan?.exercises ?? s.currentWorkout;
+  // Shown in the order they will be performed with the chosen training style.
+  const exercises = applyTrainingStyle(todayPlan?.exercises ?? s.currentWorkout, s.trainingStyle, s.focus, getExerciseById);
   const isRest = todayPlan?.isRest ?? false;
   // Rest days are stored with the raw label "Rest"; show it translated.
   const workoutLabel =
     isRest && (!todayPlan?.label || todayPlan.label === "Rest") ? t("restLabel") : (todayPlan?.label ?? t("custom"));
 
-  const estimatedMinutes = Math.round(
-    exercises.reduce((t, e) => t + e.sets * (0.75 + e.restSeconds / 60), 0)
-  );
+  const estimatedMinutes = estimateMinutes(exercises);
   const estimatedCal = Math.round(estimatedMinutes * 4.5);
 
   const handleDayPress = (dayIndex: number) => {
@@ -184,8 +188,10 @@ export function TrainScreen() {
 
   const handleStartWorkout = () => {
     if (!exercises.length) return;
+    // Start what is on screen, not whatever was loaded last (for example on another day).
+    if (weekPlan && todayPlan) s.loadDayWorkout(selectedDay);
     s.saveCurrentWorkout();
-    s.startLiveSession();
+    s.startLiveSession(s.trainingStyle);
     router.push("/live");
   };
 
@@ -328,6 +334,17 @@ export function TrainScreen() {
               </View>
             </View>
 
+            {/* ---- Straight sets or alternating pairs ---- */}
+            <View style={{ gap: spacing.sm }}>
+              <View style={trainStyles.filtersRow}>
+                <Chip label={t("style.straight")} selected={s.trainingStyle === "straight"} onPress={() => s.setTrainingStyle("straight")} />
+                <Chip label={t("style.alternate")} selected={s.trainingStyle === "alternate"} onPress={() => s.setTrainingStyle("alternate")} />
+              </View>
+              <AppText variant="bodyMedium" color="textSecondary">
+                {t(s.trainingStyle === "alternate" ? "style.alternateHint" : "style.straightHint")}
+              </AppText>
+            </View>
+
             {/* ---- Exercise cards ---- */}
             {exercises.map((ex) => (
               <Pressable
@@ -352,8 +369,15 @@ export function TrainScreen() {
                   </AppText>
                   <AppText variant="bodyMedium" color="textSecondary">
                     {t("setsReps", { count: ex.sets, reps: ex.reps })}
-                    {ex.restSeconds ? t("restSuffix", { seconds: ex.restSeconds }) : ""}
+                    {ex.restSeconds
+                      ? t("restSuffix", { seconds: ex.superset ? pairedRest(ex.restSeconds) : ex.restSeconds })
+                      : ""}
                   </AppText>
+                  {ex.superset ? (
+                    <AppText variant="caption" color="accent">
+                      {t("style.pair", { n: [...new Set(exercises.flatMap((e) => e.superset ?? []))].indexOf(ex.superset) + 1 })}
+                    </AppText>
+                  ) : null}
                 </View>
                 <View style={trainStyles.infoButton}>
                   <Info size={18} color={colors.accent} />
@@ -428,6 +452,24 @@ export function TrainScreen() {
                 )}
               </View>
             ))}
+            {onboarded && (access.canCreatePlan || s.plans.some((p) => p.id === SMART_PLAN_ID)) && (
+              <Pressable
+                style={styles.dropdownAddBtn}
+                onPress={() => {
+                  setPlanDropdownVisible(false);
+                  // Let the dropdown modal finish dismissing before the alert (iOS).
+                  setTimeout(() => {
+                    Alert.alert(t("rebuild.title"), t("rebuild.message"), [
+                      { text: t("cancel"), style: "cancel" },
+                      { text: t("rebuild.confirm"), onPress: () => s.generateFromOnboarding(useOnboardingStore.getState()) },
+                    ]);
+                  }, 350);
+                }}
+              >
+                <RefreshCw size={16} color={theme.neon} />
+                <Text style={styles.dropdownAddText}>{t("rebuild.title")}</Text>
+              </Pressable>
+            )}
             <Pressable
               style={styles.dropdownAddBtn}
               onPress={() => {
@@ -1172,6 +1214,8 @@ export function ExerciseDetail({ id }: { id: string }) {
             </View>
           )}
         </View>
+
+        <OneRepMaxCard exercise={e} />
 
         <View style={{ gap: spacing.md }}>
           <View style={exStyles.howHeader}>

@@ -7,6 +7,7 @@ import { ExerciseCover } from "@/components/workout/shared";
 import { exerciseTitle } from "@/lib/exercise-i18n";
 import { useGlossary } from "@/i18n/glossary";
 import { colors, fonts, radius, spacing } from "@/lib/theme";
+import { REPS_IN_RESERVE, warmupSets, type LoadSuggestion } from "@/lib/one-rep-max";
 import { convertWeight, fromKg, roundWeight, toKg, type BodyWeightUnit } from "@/lib/weight";
 import type { WorkoutExercise } from "@/lib/types";
 
@@ -78,17 +79,20 @@ type Props = {
   /** Weight from the previous set of this exercise today, or from the last workout, in kg. */
   startWeightKg?: number;
   lastTime?: { weight?: number; reps: number } | null;
+  coach: { loadable: boolean; suggestion: LoadSuggestion | null; oneRepMaxKg: number | null; warmup: boolean };
   onComplete: (reps: number, weightKg: number | undefined) => void;
 };
 
 /** Live Workout: log reps and weight for the current set. Remounted for every set so inputs reset. */
-export function ExercisePhase({ exercise, index, total, set, unit, onToggleUnit, startWeightKg, lastTime, onComplete }: Props) {
+export function ExercisePhase({ exercise, index, total, set, unit, onToggleUnit, startWeightKg, lastTime, coach, onComplete }: Props) {
   const { t } = useTranslation("workout");
   const g = useGlossary();
   const [reps, setReps] = useState(String(exercise.reps));
   const [weight, setWeight] = useState(startWeightKg != null ? showNumber(fromKg(startWeightKg, unit)) : "");
 
   const step = WEIGHT_STEP[unit];
+  const { suggestion, oneRepMaxKg } = coach;
+  const workingWeight = startWeightKg != null ? fromKg(startWeightKg, unit) : null;
   const bump = (text: string, delta: number, decimals: number) => {
     const current = parseFloat(text);
     const next = Math.max(0, (Number.isNaN(current) ? 0 : current) + delta);
@@ -176,6 +180,37 @@ export function ExercisePhase({ exercise, index, total, set, unit, onToggleUnit,
           />
         </View>
 
+        <View style={styles.coachCard}>
+          <AppText variant="caption" color="accent">
+            {t("coach.title")}
+          </AppText>
+          {exercise.superset ? <AppText variant="bodyMedium">{t("coach.superset")}</AppText> : null}
+          {suggestion ? (
+            <AppText variant="bodyMedium">
+              {t(`coach.${suggestion.reason}`, { weight: `${showNumber(suggestion.weight)} ${unit}`, reps: exercise.reps })}
+            </AppText>
+          ) : coach.loadable ? (
+            <AppText variant="bodyMedium">{t("coach.firstTime", { reps: exercise.reps + REPS_IN_RESERVE })}</AppText>
+          ) : null}
+          {oneRepMaxKg != null ? (
+            <AppText variant="bodyMedium" color="textSecondary">
+              {t("coach.oneRepMax", { weight: `${showNumber(fromKg(oneRepMaxKg, unit))} ${unit}` })}
+            </AppText>
+          ) : null}
+          <AppText variant="bodyMedium" color="textSecondary">
+            {t("coach.effort", { n: REPS_IN_RESERVE })}
+          </AppText>
+          {coach.warmup ? (
+            <AppText variant="bodyMedium" color="textSecondary">
+              {workingWeight
+                ? t("coach.warmup", {
+                    sets: warmupSets(workingWeight, unit).map((w) => `${showNumber(w.weight)} ${unit} × ${w.reps}`).join(" · "),
+                  })
+                : t("coach.warmupGeneric")}
+            </AppText>
+          ) : null}
+        </View>
+
         {lastTime ? (
           <AppText variant="bodyMedium" color="textSecondary" style={{ textAlign: "center" }}>
             {t("exercise.lastTime", {
@@ -200,6 +235,7 @@ const styles = StyleSheet.create({
   segments: { flexDirection: "row", gap: spacing.xs },
   segment: { width: 28, height: 6, borderRadius: 3 },
   cards: { flexDirection: "row", gap: spacing.md },
+  coachCard: { backgroundColor: colors.bgSurface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   valueCard: { flex: 1, backgroundColor: colors.bgSurface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
   valueHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24 },
   valueInput: {

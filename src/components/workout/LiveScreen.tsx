@@ -13,6 +13,8 @@ import {
   showInterstitialThen,
 } from "@/lib/ads";
 import { detectRecords, lastLoggedSet } from "@/lib/progress";
+import { isLoadable, recentOneRepMax, suggestLoad } from "@/lib/one-rep-max";
+import { toKg } from "@/lib/weight";
 import { exerciseTitle } from "@/lib/exercise-i18n";
 import { colors } from "@/lib/theme";
 import { useWorkoutLiveActivity } from "@/lib/use-workout-live-activity";
@@ -135,7 +137,13 @@ export function LiveScreen() {
     s.history.filter((h) => !s.sessionStartedAt || h.completedAt < s.sessionStartedAt),
     ex.exerciseId
   );
-  const startWeightKg = [...ex.loggedSets].reverse().find((l) => l.weight)?.weight ?? lastTime?.weight;
+  const earlier = s.history.filter((h) => !s.sessionStartedAt || h.completedAt < s.sessionStartedAt);
+  const loadable = isLoadable(ex);
+  const suggestion = loadable ? suggestLoad(earlier, ex.exerciseId, ex.reps, unit) : null;
+  // This session's weight wins, then today's suggestion, then last time's.
+  const startWeightKg =
+    [...ex.loggedSets].reverse().find((l) => l.weight)?.weight ??
+    (suggestion ? toKg(suggestion.weight, unit) : lastTime?.weight);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bgApp }}>
@@ -170,6 +178,13 @@ export function LiveScreen() {
             onToggleUnit={() => setWeightUnit(unit === "kg" ? "lb" : "kg")}
             startWeightKg={startWeightKg}
             lastTime={lastTime}
+            coach={{
+              loadable,
+              suggestion,
+              oneRepMaxKg: loadable ? recentOneRepMax(earlier, ex.exerciseId) : null,
+              // Ramp up before the first exercise of the day.
+              warmup: loadable && s.liveIndex === 0 && ex.loggedSets.length === 0,
+            }}
             onComplete={(reps, weightKg) => s.completeSet(reps, weightKg)}
           />
         )}

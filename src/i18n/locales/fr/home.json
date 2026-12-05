@@ -44,5 +44,17 @@
   "delete": "Supprimer",
   "addNewPlan": "Ajouter un plan",
   "workoutsThisWeek_one": "{{count}} séance cette semaine",
-  "workoutsThisWeek_other": "{{count}} séances cette semaine"
+  "workoutsThisWeek_other": "{{count}} séances cette semaine",
+  "style": {
+    "straight": "Séries classiques",
+    "alternate": "En alternance",
+    "straightHint": "Termine toutes les séries d'un exercice avant de passer au suivant. Idéal pour les charges lourdes.",
+    "alternateHint": "Alterne des exercices pour des muscles différents pour gagner du temps. L'exercice principal reste seul.",
+    "pair": "Superset {{n}}"
+  },
+  "rebuild": {
+    "title": "Régénérer le programme intelligent",
+    "message": "Ton programme intelligent sera remplacé à partir de tes réponses de profil. Tes autres programmes et ton historique sont conservés.",
+    "confirm": "Régénérer"
+  }
 }

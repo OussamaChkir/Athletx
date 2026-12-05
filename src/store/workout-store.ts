@@ -7,7 +7,9 @@ import { focusLabel, muscleLabel } from "@/lib/constants-i18n";
 import { canCreatePlan } from "@/lib/entitlements";
 import { createId } from "@/lib/id";
 import { countPersonalRecords } from "@/lib/progress";
-import { generateWorkout } from "@/lib/exercises";
+import { createWorkoutExercise, generateWorkout, getAllExercises, getExerciseById } from "@/lib/exercises";
+import { buildSmartDay, equipmentFor, planWeek, styleForDuration, type Level, type SmartProfile } from "@/lib/smart-plan";
+import { applyTrainingStyle, nextAfterSet } from "@/lib/training-style";
 import type {
   Difficulty,
   EquipmentId,
@@ -15,12 +17,16 @@ import type {
   HistoryExercise,
   MuscleId,
   SavedWorkout,
+  TrainingStyle,
   WorkoutExercise,
   WorkoutFocus,
   WorkoutHistoryEntry,
 } from "@/lib/types";
 import type { OnboardingStateData } from "./onboarding-store";
 import { usePremiumStore } from "./premium-store";
+
+/** The plan generated from onboarding answers. */
+export const SMART_PLAN_ID = "default";
 
 /* ---- Weekly plan types ---- */
 export interface DayPlan {
@@ -39,53 +45,10 @@ export interface WeekPlan {
   days: DayPlan[];
 }
 
-/* ---- Split templates ---- */
+/* ---- Smart Plan helpers ---- */
 /** "Push Day" in the current language. Day labels are stored as raw English ids ("Push", "Full Body"...). */
 const dayWorkoutName = (label: string) =>
   i18n.t("workout:dayName", { label: i18n.t(`plan:presets.${label}`, { defaultValue: label }) });
-
-const SPLIT_TEMPLATES: Record<number, { label: string; muscles: MuscleId[] }[]> = {
-  1: [{ label: "Full Body", muscles: ["Chest", "Lats", "Quads", "Shoulders", "Biceps", "Triceps"] }],
-  2: [
-    { label: "Upper", muscles: ["Chest", "Shoulders", "Lats", "Traps", "Biceps", "Triceps"] },
-    { label: "Lower", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-  ],
-  3: [
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-  ],
-  4: [
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-    { label: "Upper", muscles: ["Chest", "Shoulders", "Lats", "Biceps", "Triceps"] },
-  ],
-  5: [
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-    { label: "Upper", muscles: ["Chest", "Shoulders", "Lats", "Biceps", "Triceps"] },
-    { label: "Lower", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-  ],
-  6: [
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-  ],
-  7: [
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-    { label: "Push", muscles: ["Chest", "Shoulders", "Triceps"] },
-    { label: "Pull", muscles: ["Lats", "Traps", "Biceps"] },
-    { label: "Legs", muscles: ["Quads", "Hamstrings", "Glutes", "Calves"] },
-    { label: "Full Body", muscles: ["Chest", "Lats", "Quads", "Shoulders"] },
-  ],
-};
 
 function mapLocationToEquipment(locations: string[]): EquipmentId[] {
   const equip: EquipmentId[] = ["none"];
@@ -112,15 +75,7 @@ function mapGoalToFocus(goal: string | null): WorkoutFocus {
   }
 }
 
-function getExerciseCountForDuration(duration: string | null): number {
-  switch (duration) {
-    case "quick": return 4;
-    case "20-40": return 5;
-    case "40-60": return 7;
-    case "60+": return 9;
-    default: return 6;
-  }
-}
+const LEVELS: Record<string, Level> = { beginner: 0, intermediate: 1, advanced: 2 };
 
 type State = {
   equipment: EquipmentId[];
@@ -153,7 +108,9 @@ type State = {
   reorderExercises(from: number, to: number): boolean;
   updateExercise(id: string, patch: Partial<WorkoutExercise>): void;
   saveCurrentWorkout(): string;
-  startLiveSession(): void;
+  trainingStyle: TrainingStyle;
+  setTrainingStyle(v: TrainingStyle): void;
+  startLiveSession(style?: TrainingStyle): void;
   completeSet(reps?: number, weight?: number): void;
   skipRest(): void;
   addRestTime(seconds: number): void;
@@ -189,6 +146,9 @@ export const useWorkoutStore = create<State>()(
       restRemaining: 0,
       restEndsAt: null,
       sessionStartedAt: null,
+      trainingStyle: "straight",
+
+      setTrainingStyle: (trainingStyle) => set({ trainingStyle }),
 
       toggleEquipment: (id) =>
         set((s) => ({
@@ -224,83 +184,57 @@ export const useWorkoutStore = create<State>()(
       },
 
       generateFromOnboarding: (profile) => {
-        const equip = mapLocationToEquipment(profile.location);
         const focus = mapGoalToFocus(profile.goal);
-        const freq = profile.targetFrequency ?? 3;
-        const exCount = getExerciseCountForDuration(profile.duration);
-        const splitKey = Math.min(freq, 7) as keyof typeof SPLIT_TEMPLATES;
-        const template = SPLIT_TEMPLATES[splitKey] || SPLIT_TEMPLATES[3];
-
-        // Distribution of days based on frequency (0=Sun, 6=Sat)
-        const getWorkoutDays = (f: number) => {
-          switch(f) {
-            case 1: return [3]; // Wed
-            case 2: return [2, 5]; // Tue, Fri
-            case 3: return [1, 3, 5]; // Mon, Wed, Fri
-            case 4: return [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
-            case 5: return [1, 2, 3, 5, 6]; // Mon, Tue, Wed, Fri, Sat
-            case 6: return [1, 2, 3, 4, 5, 6]; // Mon-Sat
-            case 7: return [0, 1, 2, 3, 4, 5, 6];
-            default: return [1, 3, 5];
-          }
+        const level = LEVELS[profile.experience ?? ""] ?? 0;
+        const smartProfile: SmartProfile = {
+          focus,
+          level,
+          locations: profile.location,
+          injuries: profile.injuries,
+          focusAreas: profile.focusArea,
+          duration: profile.duration,
         };
-        const workoutDays = getWorkoutDays(freq);
+        const bodyweightOnly = equipmentFor(profile.location)?.size === 1;
+        const week = planWeek(profile.targetFrequency ?? 3, bodyweightOnly);
+        const library = getAllExercises(true);
 
-        const days: DayPlan[] = [];
-        let trainingDayIdx = 0;
+        const days: DayPlan[] = Array.from({ length: 7 }, (_, d) => {
+          const planDay = week.find((w) => w.dayIndex === d);
+          if (!planDay) return { dayIndex: d, label: "Rest", isRest: true, exercises: [] };
+          return {
+            dayIndex: d,
+            label: planDay.label,
+            isRest: false,
+            exercises: buildSmartDay(planDay, smartProfile, library).map(({ exercise, ...prescription }) =>
+              createWorkoutExercise(exercise, focus, prescription)
+            ),
+          };
+        });
 
-        for (let d = 0; d < 7; d++) {
-          if (workoutDays.includes(d)) {
-            const split = template[trainingDayIdx % template.length];
-            const exercises = generateWorkout(equip, split.muscles as MuscleId[], {
-              exerciseCount: exCount,
-              focus,
-              difficulties: [],
-            } as GeneratorOptions);
-
-            days.push({
-              dayIndex: d,
-              label: split.label,
-              isRest: false,
-              exercises,
-            });
-            trainingDayIdx++;
-          } else {
-            days.push({
-              dayIndex: d,
-              label: "Rest",
-              isRest: true,
-              exercises: [],
-            });
-          }
-        }
-
-        // Determine phase name based on experience
-        let phaseName = "Foundations";
-        if (profile.experience === "intermediate") phaseName = "Building";
-        if (profile.experience === "advanced") phaseName = "Peak";
-
-        const todayDOW = new Date().getDay(); // 0=Sun
-        const todayPlan = days[todayDOW];
-
+        const todayPlan = days[new Date().getDay()];
         const newPlan: WeekPlan = {
-          id: "default",
+          id: SMART_PLAN_ID,
           name: i18n.t("workout:smartPlanName"),
           weekNumber: 1,
           totalWeeks: 5,
-          phaseName,
+          // Phase name follows experience.
+          phaseName: ["Foundations", "Building", "Peak"][level],
           days,
         };
 
-        set({
-          equipment: equip,
+        set((s) => ({
+          equipment: mapLocationToEquipment(profile.location),
           focus,
-          exerciseCount: exCount,
-          plans: [newPlan],
-          activePlanId: "default",
-          currentWorkout: todayPlan && !todayPlan.isRest ? todayPlan.exercises : [],
-          workoutName: todayPlan && !todayPlan.isRest ? dayWorkoutName(todayPlan.label) : i18n.t("workout:restDayName"),
-        });
+          exerciseCount: Math.max(...days.map((d) => d.exercises.length)),
+          trainingStyle: styleForDuration(profile.duration),
+          // Rebuilding replaces the old Smart Plan and keeps the user's own plans.
+          plans: s.plans.some((p) => p.id === SMART_PLAN_ID)
+            ? s.plans.map((p) => (p.id === SMART_PLAN_ID ? newPlan : p))
+            : [newPlan, ...s.plans],
+          activePlanId: SMART_PLAN_ID,
+          currentWorkout: todayPlan.isRest ? [] : todayPlan.exercises,
+          workoutName: todayPlan.isRest ? i18n.t("workout:restDayName") : dayWorkoutName(todayPlan.label),
+        }));
       },
 
       addExercise: (e) =>
@@ -348,7 +282,7 @@ export const useWorkoutStore = create<State>()(
         return id;
       },
 
-      startLiveSession: () =>
+      startLiveSession: (style = "straight") =>
         set((s) => ({
           liveIndex: 0,
           livePhase: "exercise",
@@ -356,7 +290,7 @@ export const useWorkoutStore = create<State>()(
           restRemaining: 0,
           restEndsAt: null,
           sessionStartedAt: new Date().toISOString(),
-          currentWorkout: s.currentWorkout.map((e) => ({
+          currentWorkout: applyTrainingStyle(s.currentWorkout, style, s.focus, getExerciseById).map((e) => ({
             ...e,
             completed: false,
             loggedSets: [],
@@ -372,30 +306,20 @@ export const useWorkoutStore = create<State>()(
           weight: weight ?? undefined, 
           completed: true 
         };
-        const list = s.currentWorkout.map((x, i) =>
-          i === s.liveIndex
-            ? { ...x, loggedSets: [...x.loggedSets, loggedSet] }
-            : x
-        );
-        if (s.liveSet >= e.sets) {
-          list[s.liveIndex] = { ...list[s.liveIndex], completed: true };
-          if (s.liveIndex === list.length - 1)
-            return set({ currentWorkout: list, livePhase: "done" });
-          return set({
-            currentWorkout: list,
-            liveIndex: s.liveIndex + 1,
-            liveSet: 1,
-            livePhase: "rest",
-            restRemaining: e.restSeconds,
-            restEndsAt: Date.now() + e.restSeconds * 1000,
-          });
-        }
+        const list = s.currentWorkout.map((x, i) => {
+          if (i !== s.liveIndex) return x;
+          const loggedSets = [...x.loggedSets, loggedSet];
+          return { ...x, loggedSets, completed: loggedSets.length >= x.sets };
+        });
+        const next = nextAfterSet(list, s.liveIndex);
+        if (!next) return set({ currentWorkout: list, livePhase: "done" });
         set({
           currentWorkout: list,
-          liveSet: s.liveSet + 1,
+          liveIndex: next.index,
+          liveSet: next.set,
           livePhase: "rest",
-          restRemaining: e.restSeconds,
-          restEndsAt: Date.now() + e.restSeconds * 1000,
+          restRemaining: next.rest,
+          restEndsAt: Date.now() + next.rest * 1000,
         });
       },
 
@@ -519,6 +443,7 @@ export const useWorkoutStore = create<State>()(
         history: s.history,
         plans: s.plans,
         activePlanId: s.activePlanId,
+        trainingStyle: s.trainingStyle,
       }),
     }
   )

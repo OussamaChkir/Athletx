@@ -29,5 +29,11 @@
     "howTo": "How to",
     "stepsCount_one": "{{count}} step",
     "stepsCount_other": "{{count}} steps"
+  },
+  "oneRepMax": {
+    "title": "Your 1RM",
+    "empty": "Log a set of 12 reps or fewer with a weight to see your estimated one-rep max.",
+    "reps": "{{n}} reps",
+    "note": "Estimated from your last 3 workouts. Loads shown are rep maxes; train a little below them."
   }
 }

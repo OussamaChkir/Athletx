@@ -1082,5 +1082,59 @@
    "Tire un haltère vers tes côtes en gardant le coude près du corps.",
    "Redescends l'haltère de façon contrôlée et alterne les côtés sans laisser tes hanches pivoter."
   ]
- }
+ },
+  "e0913091f8f089d48f24f108": {
+    "title": "Soulevé de terre roumain à la barre",
+    "steps": [
+      "Tiens-toi droit, la barre devant les cuisses, pieds écartés à la largeur des hanches.",
+      "Gaine les abdos, garde le dos plat et les genoux légèrement fléchis.",
+      "Pousse les hanches vers l'arrière et fais glisser la barre le long des cuisses jusqu'à sentir un bon étirement des ischios, souvent juste sous les genoux.",
+      "Avance les hanches pour te redresser en contractant les fessiers, sans te pencher en arrière."
+    ]
+  },
+  "26d63975bc83a0f7a82ab0a7": {
+    "title": "Soulevé de terre roumain avec haltères",
+    "steps": [
+      "Tiens-toi droit, un haltère dans chaque main devant les cuisses, pieds à la largeur des hanches.",
+      "Gaine les abdos, garde le dos plat et les genoux légèrement fléchis.",
+      "Pousse les hanches vers l'arrière et descends les haltères près des jambes jusqu'à sentir un bon étirement des ischios.",
+      "Avance les hanches pour te redresser et contracte les fessiers."
+    ]
+  },
+  "0849afad1ee653c650f6a181": {
+    "title": "Développé épaules debout avec haltères",
+    "steps": [
+      "Debout, pieds à la largeur des hanches, tiens les haltères à hauteur d'épaules, paumes vers l'avant ou face à face.",
+      "Contracte les fessiers et gaine les abdos pour garder le bas du dos neutre.",
+      "Pousse les haltères au-dessus de la tête jusqu'à tendre les bras.",
+      "Redescends-les avec contrôle à hauteur d'épaules."
+    ]
+  },
+  "1809694211be54b1d0ba8a3c": {
+    "title": "Pompes inclinées",
+    "steps": [
+      "Place les mains, un peu plus écartées que les épaules, sur un support surélevé et stable comme un plan de travail.",
+      "Recule les pieds jusqu'à aligner le corps de la tête aux talons.",
+      "Fléchis les coudes pour approcher la poitrine du bord.",
+      "Repousse pour remonter. Choisis un support plus bas à mesure que tu progresses."
+    ]
+  },
+  "70bfd961e36fe9718c331d01": {
+    "title": "Tirage vertical à l'élastique",
+    "steps": [
+      "Fixe solidement l'élastique au-dessus de la tête et vérifie qu'il ne peut pas glisser.",
+      "À genoux face au point d'ancrage, tiens l'élastique bras tendus au-dessus de la tête.",
+      "Tire les coudes vers les côtes en abaissant et resserrant les omoplates.",
+      "Reviens lentement jusqu'à tendre les bras."
+    ]
+  },
+  "d4934ace698b15a5db54deaa": {
+    "title": "Élévations Y-T-W au sol",
+    "steps": [
+      "Allonge-toi sur le ventre, le front légèrement décollé du sol et la nuque détendue.",
+      "Lève les bras tendus au-dessus de la tête en Y, pouces vers le haut, marque une pause et redescends.",
+      "Lève les bras sur les côtés en T, serre les omoplates et redescends.",
+      "Plie les coudes en W et ramène-les vers les côtes. Y, T et W comptent pour une répétition."
+    ]
+  }
 }

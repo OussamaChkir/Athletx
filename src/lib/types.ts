@@ -52,6 +52,12 @@ export interface WorkoutSet {
   completed: boolean;
 }
 
+/** Place of an exercise in a session: the heavy lift, other compounds, isolation work, core. */
+export type ExerciseRole = "main" | "secondary" | "accessory" | "core";
+
+/** Straight sets, or alternating pairs (supersets). */
+export type TrainingStyle = "straight" | "alternate";
+
 export interface WorkoutExercise {
   instanceId: string;
   exerciseId: string;
@@ -66,6 +72,9 @@ export interface WorkoutExercise {
   restSeconds: number;
   completed: boolean;
   loggedSets: WorkoutSet[];
+  role?: ExerciseRole;
+  /** Exercises sharing this value are alternated. */
+  superset?: string;
 }
 
 export interface SavedWorkout {

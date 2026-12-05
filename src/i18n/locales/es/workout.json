@@ -61,5 +61,17 @@
     "nextExercise_one": "Siguiente · {{count}} serie × {{reps}} reps",
     "nextExercise_other": "Siguiente · {{count}} series × {{reps}} reps",
     "nextSet": "Siguiente · Serie {{set}} de {{total}}"
+  },
+  "coach": {
+    "title": "COACH",
+    "superset": "Superserie: descansa poco y cambia al ejercicio emparejado.",
+    "increase": "Sube el peso: prueba {{weight}} para {{reps}} reps.",
+    "repeat": "Mantén {{weight}} para {{reps}} reps.",
+    "estimate": "Sugerido según tu 1RM: {{weight}} para {{reps}} reps.",
+    "firstTime": "Primera vez: elige un peso que podrías levantar unas {{reps}} veces con buena técnica.",
+    "oneRepMax": "1RM estimado: {{weight}}",
+    "effort": "Termina cada serie con unas {{n}} reps en reserva.",
+    "warmup": "Calienta primero: {{sets}}",
+    "warmupGeneric": "Calienta primero con 2 o 3 series ligeras."
   }
 }
