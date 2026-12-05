@@ -29,5 +29,11 @@
     "howTo": "Cómo hacerlo",
     "stepsCount_one": "{{count}} paso",
     "stepsCount_other": "{{count}} pasos"
+  },
+  "oneRepMax": {
+    "title": "Tu 1RM",
+    "empty": "Registra una serie de 12 reps o menos con peso para ver tu 1RM estimado.",
+    "reps": "{{n}} reps",
+    "note": "Estimado con tus 3 últimos entrenamientos. Las cargas mostradas son máximos: entrena un poco por debajo."
   }
 }

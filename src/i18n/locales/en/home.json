@@ -44,5 +44,17 @@
   "delete": "Delete",
   "addNewPlan": "Add New Plan",
   "workoutsThisWeek_one": "{{count}} workout this week",
-  "workoutsThisWeek_other": "{{count}} workouts this week"
+  "workoutsThisWeek_other": "{{count}} workouts this week",
+  "style": {
+    "straight": "Straight sets",
+    "alternate": "Alternate",
+    "straightHint": "Finish all sets of one exercise, then move on. Best for heavy lifting.",
+    "alternateHint": "Switch between exercises for different muscles to save time. The main lift stays on its own.",
+    "pair": "Superset {{n}}"
+  },
+  "rebuild": {
+    "title": "Rebuild Smart Plan",
+    "message": "Your Smart Plan will be replaced using your profile answers. Your other plans and history are kept.",
+    "confirm": "Rebuild"
+  }
 }

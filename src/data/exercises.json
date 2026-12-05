@@ -6112,5 +6112,174 @@
       "Lower the dumbbell under control and alternate sides without letting your hips rotate."
     ],
     "image": "../../assets/images/workout/Dumbbell-Renegade-Row.webp"
+  },
+  {
+    "_id": "e0913091f8f089d48f24f108",
+    "title": "Barbell Romanian Deadlift",
+    "primary_muscles": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "secondary_muscles": [
+      "Lower Back",
+      "Forearms"
+    ],
+    "targets": [
+      "Legs",
+      "Glutes",
+      "Back",
+      "Lower Back"
+    ],
+    "category": "Barbell",
+    "difficulty": "Intermediate",
+    "equipment": [
+      "Barbell",
+      "Weight Plates"
+    ],
+    "steps": [
+      "Stand tall holding the bar in front of your thighs, feet hip-width apart.",
+      "Brace your core, keep your back flat and soften your knees.",
+      "Push your hips back and slide the bar down your thighs until you feel a strong hamstring stretch, usually just below the knees.",
+      "Drive your hips forward to stand up, squeezing your glutes without leaning back."
+    ],
+    "image": ""
+  },
+  {
+    "_id": "26d63975bc83a0f7a82ab0a7",
+    "title": "Dumbbell Romanian Deadlift",
+    "primary_muscles": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "secondary_muscles": [
+      "Lower Back",
+      "Forearms"
+    ],
+    "targets": [
+      "Legs",
+      "Glutes",
+      "Back",
+      "Lower Back"
+    ],
+    "category": "Dumbbells",
+    "difficulty": "Beginner",
+    "equipment": [
+      "Dumbbells"
+    ],
+    "steps": [
+      "Stand tall with a dumbbell in each hand in front of your thighs, feet hip-width apart.",
+      "Brace your core, keep your back flat and soften your knees.",
+      "Push your hips back and lower the dumbbells close to your legs until you feel a strong hamstring stretch.",
+      "Drive your hips forward to stand up and squeeze your glutes."
+    ],
+    "image": ""
+  },
+  {
+    "_id": "0849afad1ee653c650f6a181",
+    "title": "Standing Dumbbell Shoulder Press",
+    "primary_muscles": [
+      "Front Delts",
+      "Side Delts"
+    ],
+    "secondary_muscles": [
+      "Triceps"
+    ],
+    "targets": [
+      "Shoulders",
+      "Triceps"
+    ],
+    "category": "Dumbbells",
+    "difficulty": "Beginner",
+    "equipment": [
+      "Dumbbells"
+    ],
+    "steps": [
+      "Stand with feet hip-width apart and hold the dumbbells at shoulder height, palms facing forward or each other.",
+      "Squeeze your glutes and brace your core so your lower back stays neutral.",
+      "Press the dumbbells overhead until your arms are straight.",
+      "Lower them under control back to shoulder height."
+    ],
+    "image": ""
+  },
+  {
+    "_id": "1809694211be54b1d0ba8a3c",
+    "title": "Incline Push Up",
+    "primary_muscles": [
+      "Chest"
+    ],
+    "secondary_muscles": [
+      "Front Delts",
+      "Triceps"
+    ],
+    "targets": [
+      "Chest"
+    ],
+    "category": "Bodyweight",
+    "difficulty": "Beginner",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "steps": [
+      "Place your hands slightly wider than your shoulders on a sturdy raised surface such as a table edge or kitchen counter.",
+      "Walk your feet back until your body forms a straight line from head to heels.",
+      "Bend your elbows to bring your chest toward the edge.",
+      "Press back up. Use a lower surface as you get stronger."
+    ],
+    "image": ""
+  },
+  {
+    "_id": "70bfd961e36fe9718c331d01",
+    "title": "Resistance Band Lat Pulldown",
+    "primary_muscles": [
+      "Lats"
+    ],
+    "secondary_muscles": [
+      "Biceps",
+      "Upper Back"
+    ],
+    "targets": [
+      "Back",
+      "Lats"
+    ],
+    "category": "Bands",
+    "difficulty": "Beginner",
+    "equipment": [
+      "Resistance Band"
+    ],
+    "steps": [
+      "Anchor the band securely above head height and check that it cannot slip.",
+      "Kneel facing the anchor and hold the band with both arms extended overhead.",
+      "Pull your elbows down toward your sides, bringing your shoulder blades down and together.",
+      "Return slowly until your arms are straight again."
+    ],
+    "image": ""
+  },
+  {
+    "_id": "d4934ace698b15a5db54deaa",
+    "title": "Prone Y-T-W Raise",
+    "primary_muscles": [
+      "Upper Back",
+      "Rear Delts"
+    ],
+    "secondary_muscles": [
+      "Traps",
+      "Lower Back"
+    ],
+    "targets": [
+      "Back",
+      "Shoulders"
+    ],
+    "category": "Bodyweight",
+    "difficulty": "Beginner",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "steps": [
+      "Lie face down with your forehead just off the floor and your neck relaxed.",
+      "Raise your straight arms overhead in a Y shape, thumbs up, hold briefly and lower.",
+      "Raise your arms out to the sides in a T shape, squeeze your shoulder blades and lower.",
+      "Bend your elbows into a W shape and pull them toward your ribs. Y, T and W together make one rep."
+    ],
+    "image": ""
   }
 ]

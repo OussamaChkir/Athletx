@@ -1,6 +1,7 @@
 import { addMonths, addWeeks, addYears, differenceInCalendarDays, endOfMonth, endOfWeek, endOfYear, startOfDay, startOfMonth, startOfWeek, startOfYear } from "date-fns";
 import i18n from "@/i18n";
 import { getExerciseById } from "./exercises";
+import { estimateOneRepMax } from "./one-rep-max";
 import type { HistoryExercise, WorkoutHistoryEntry } from "./types";
 import type { Slug } from "react-native-body-highlighter";
 
@@ -61,8 +62,7 @@ export function compactNumber(n: number): string {
 
 /* ───────────────────────── personal records ───────────────────────── */
 
-/** Epley estimate of a one-rep max. */
-export const estimateOneRepMax = (weight: number, reps: number) => weight * (1 + reps / 30);
+export { estimateOneRepMax };
 
 function bestOneRepMax(sets: HistoryExercise["sets"]): number {
   let best = 0;
