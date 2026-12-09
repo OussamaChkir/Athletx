@@ -243,6 +243,12 @@ const LOCAL_EXERCISE_IMAGES: Record<string, ExerciseImageSource> = {
   "../../assets/images/workout/Mountain-Climbers.webp": require("../../assets/images/workout/Mountain-Climbers.webp"),
   "../../assets/images/workout/Kettlebell-Suitcase-Carry.webp": require("../../assets/images/workout/Kettlebell-Suitcase-Carry.webp"),
   "../../assets/images/workout/Dumbbell-Renegade-Row.webp": require("../../assets/images/workout/Dumbbell-Renegade-Row.webp"),
+  "../../assets/images/workout/Barbell-Romanian-Deadlift.png": require("../../assets/images/workout/Barbell-Romanian-Deadlift.png"),
+  "../../assets/images/workout/Dumbbell-Romanian-Deadlift.png": require("../../assets/images/workout/Dumbbell-Romanian-Deadlift.png"),
+  "../../assets/images/workout/Standing-Dumbbell-Shoulder-Press.png": require("../../assets/images/workout/Standing-Dumbbell-Shoulder-Press.png"),
+  "../../assets/images/workout/Incline-Push-Up.png": require("../../assets/images/workout/Incline-Push-Up.png"),
+  "../../assets/images/workout/Resistance-Band-Lat-Pulldown.png": require("../../assets/images/workout/Resistance-Band-Lat-Pulldown.png"),
+  "../../assets/images/workout/Prone-Y-T-W-Raise.png": require("../../assets/images/workout/Prone-Y-T-W-Raise.png"),
 };
 
 export function getExerciseImageSource(

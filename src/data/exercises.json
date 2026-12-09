@@ -6142,7 +6142,7 @@
       "Push your hips back and slide the bar down your thighs until you feel a strong hamstring stretch, usually just below the knees.",
       "Drive your hips forward to stand up, squeezing your glutes without leaning back."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Barbell-Romanian-Deadlift.png"
   },
   {
     "_id": "26d63975bc83a0f7a82ab0a7",
@@ -6172,7 +6172,7 @@
       "Push your hips back and lower the dumbbells close to your legs until you feel a strong hamstring stretch.",
       "Drive your hips forward to stand up and squeeze your glutes."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Dumbbell-Romanian-Deadlift.png"
   },
   {
     "_id": "0849afad1ee653c650f6a181",
@@ -6199,7 +6199,7 @@
       "Press the dumbbells overhead until your arms are straight.",
       "Lower them under control back to shoulder height."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Standing-Dumbbell-Shoulder-Press.png"
   },
   {
     "_id": "1809694211be54b1d0ba8a3c",
@@ -6225,7 +6225,7 @@
       "Bend your elbows to bring your chest toward the edge.",
       "Press back up. Use a lower surface as you get stronger."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Incline-Push-Up.png"
   },
   {
     "_id": "70bfd961e36fe9718c331d01",
@@ -6252,7 +6252,7 @@
       "Pull your elbows down toward your sides, bringing your shoulder blades down and together.",
       "Return slowly until your arms are straight again."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Resistance-Band-Lat-Pulldown.png"
   },
   {
     "_id": "d4934ace698b15a5db54deaa",
@@ -6280,6 +6280,6 @@
       "Raise your arms out to the sides in a T shape, squeeze your shoulder blades and lower.",
       "Bend your elbows into a W shape and pull them toward your ribs. Y, T and W together make one rep."
     ],
-    "image": ""
+    "image": "../../assets/images/workout/Prone-Y-T-W-Raise.png"
   }
 ]
